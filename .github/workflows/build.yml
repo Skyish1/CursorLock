@@ -1,0 +1,26 @@
+name: Build & Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build (cl /W4 /WX)
+        run: cmd /c "build.bat < nul"
+        shell: cmd
+
+      - name: Run unit tests
+        run: cmd /c "test.bat < nul"
+        shell: cmd
+
+      - name: Anti-cheat IAT & dynamic-import gate
+        run: python -B tools/check_iat.py CursorLock.exe --src src
+        shell: pwsh

@@ -1,0 +1,32 @@
+# ---- 编译产物（不进仓库：用 Releases 分发编译好的 exe）----
+*.exe
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# ---- 本地配置（含个人设置，不该进仓库）----
+CursorLock.ini
+
+# ---- 编辑器 / IDE ----
+.vs/
+.vscode/
+*.user
+*.suo
+
+# ---- 临时文件 ----
+_*.txt
+*.tmp
+__pycache__/
+*.pyc
+
+# ---- 日志 / 系统生成 ----
+*.log
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ---- 本地输出目录（如有）----
+/out/

@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build (cl /W4 /WX)
+        env:
+          CI: '1'
+        run: cmd /c build.bat
+        shell: cmd
+
+      - name: Run unit tests
+        env:
+          CI: '1'
+        run: cmd /c test.bat
+        shell: cmd
+
+      - name: Anti-cheat IAT & dynamic-import gate
+        run: python -B tools/check_iat.py CursorLock.exe --src src
+        shell: pwsh
+
+      - name: Package release assets & SHA256
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $zip = "CursorLock-$tag-win64.zip"
+          Compress-Archive -Path CursorLock.exe, LICENSE -DestinationPath $zip -Force
+          $h1 = (Get-FileHash CursorLock.exe -Algorithm SHA256).Hash.ToLower()
+          $h2 = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$h1  CursorLock.exe"
+            "$h2  $zip"
+          ) | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $zip = "CursorLock-$tag-win64.zip"
+          gh release create $tag CursorLock.exe $zip SHA256SUMS.txt `
+            --title "CursorLock $tag" `
+            --generate-notes
